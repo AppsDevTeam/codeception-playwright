@@ -1,0 +1,22 @@
+{
+  "name": "adt-codeception-playwright",
+  "version": "1.0.0",
+  "description": "Playwright server for the Codeception module adt/codeception-playwright",
+  "license": "MIT",
+  "private": true,
+  "main": "server.js",
+  "bin": {
+    "codeception-playwright-server": "server.js"
+  },
+  "files": [
+    "server.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "codeceptjs": "^3.7.9",
+    "express": "^4.21.2",
+    "playwright": "^1.47.1"
+  }
+}

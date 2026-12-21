@@ -1,0 +1,4 @@
+actor: ServerTester
+modules:
+    enabled:
+        - Asserts

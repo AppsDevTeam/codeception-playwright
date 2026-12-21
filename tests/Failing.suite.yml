@@ -1,0 +1,7 @@
+# Testy, které mají spadnout - make test kontroluje jejich hlášky (run-failing.sh), v běžném běhu se nepouštějí
+actor: FailingTester
+modules:
+    enabled:
+        - \ADT\Codeception\Playwright:
+            url: http://testapp:8000
+            pw_server: http://server:8191

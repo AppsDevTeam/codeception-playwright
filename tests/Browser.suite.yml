@@ -1,0 +1,7 @@
+actor: BrowserTester
+modules:
+    enabled:
+        - \ADT\Codeception\Playwright:
+            url: http://testapp:8000
+            pw_server: http://server:8191
+        - Asserts

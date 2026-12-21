@@ -1,0 +1,6 @@
+/tests export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.dockerignore export-ignore
+/codeception.yml export-ignore
+/makefile export-ignore

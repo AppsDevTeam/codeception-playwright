@@ -1,0 +1,33 @@
+name: codeception-playwright-tests
+
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: tests/server.Dockerfile
+    init: true
+    volumes:
+      - ./_output:/app/tests/_output
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8191').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      retries: 15
+    networks:
+      default:
+        aliases: [server_1]
+
+  testapp:
+    image: php:8.4-cli
+    command: php -S 0.0.0.0:8000 -t /app /app/router.php
+    volumes:
+      - ./app:/app:ro
+    networks:
+      default:
+        aliases: [testapp-portal]
+
+  php:
+    image: composer:2
+    working_dir: /app
+    entrypoint: []
+    volumes:
+      - ..:/app
