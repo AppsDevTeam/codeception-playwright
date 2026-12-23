@@ -24,6 +24,29 @@ class BrowserCest
 		$I->see('Stránka s chybou v konzoli');
 	}
 
+	public function uncaughtExceptionFailsStep(BrowserTester $I): void
+	{
+		$error = $this->catchFailure(static fn() => $I->amOnPage('/page-error.php?load'));
+		$I->assertStringContainsString('Error: testovaci vyjimka pri nacteni', $error);
+		$I->assertStringContainsString('page-error.php', $error);
+
+		$I->amOnPage('/page-error.php');
+		$error = $this->catchFailure(static fn() => $I->click('#throw'));
+		$I->assertStringContainsString('TypeError: testovaci vyjimka po kliknuti', $error);
+		$error = $this->catchFailure(static fn() => $I->click('#reject'));
+		$I->assertStringContainsString('Error: testovaci odmitnuty promise', $error);
+		// každá chyba se hlásí jen jednou
+		$I->see('Stránka s výjimkou ve skriptu');
+	}
+
+	public function expectedExceptionDoesNotFail(BrowserTester $I): void
+	{
+		$I->amOnPage('/page-error.php');
+		$I->expectConsoleError('~testovaci vyjimka po kliknuti~');
+		$I->click('#throw');
+		$I->see('Stránka s výjimkou ve skriptu');
+	}
+
 	public function missingHeadLinkFails(BrowserTester $I): void
 	{
 		$I->amOnPage('/broken-head.php');

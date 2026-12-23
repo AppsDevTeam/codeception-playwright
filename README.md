@@ -33,7 +33,7 @@ skončí na `Executable doesn't exist at /ms-playwright/...`. Proto `overrides`.
 {
   "private": true,
   "dependencies": {
-    "adt-codeception-playwright": "https://github.com/AppsDevTeam/codeception-playwright/archive/refs/tags/v1.0.0.tar.gz"
+    "adt-codeception-playwright": "https://github.com/AppsDevTeam/codeception-playwright/archive/refs/tags/v1.1.0.tar.gz"
   },
   "overrides": {
     "playwright": "1.64.1"
@@ -82,13 +82,13 @@ Playwright z codeceptjs, význam je v [jeho dokumentaci](https://codecept.io/hel
 
 ## Chyby v konzoli prohlížeče
 
-Krok, po kterém prohlížeč hlásí chybu v konzoli (porušení CSP, zdroj s 404 nebo 500, výjimka ve skriptu), test
-shodí. PhpBrowser CSP nevyhodnocuje ani nenačítá zdroje stránky, zablokovaný skript nebo chybějící soubor by jinak
+Krok, po kterém prohlížeč hlásí chybu v konzoli (porušení CSP, zdroj s 404 nebo 500) nebo nezachycenou výjimku
+skriptu (i odmítnutý Promise bez `catch`), test shodí. PhpBrowser CSP nevyhodnocuje ani nenačítá zdroje stránky, zablokovaný skript nebo chybějící soubor by jinak
 prošel bez povšimnutí. Po kroku, který selhal sám, se konzole jen vyprázdní - chyba konzole bývá jeho důsledkem
 a zakryla by tu jeho. Kontrola jde vypnout volbou `failOnConsoleErrors` a zavolat ručně (`$I->dontSeeConsoleErrors()`).
 
 Chybu, kterou test vyvolává schválně (odepřený přístup 403, neexistující záznam 404), ohlásí regexem (text chyby
-s URL zdroje) před krokem, ve kterém nastane:
+s URL zdroje, u výjimky `Nezachycená výjimka: TypeError: …`) před krokem, ve kterém nastane:
 
 ```php
 $I->expectConsoleError('~status of 403~');

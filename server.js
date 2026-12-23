@@ -5,6 +5,37 @@ const express = require('express')
 const path = require('path')
 const Playwright = require('codeceptjs/lib/helper/Playwright')
 
+// Nezachycená výjimka ani odmítnutý Promise nejsou pro Playwright zpráva konzole, ale událost weberror, kterou helper
+// nesbírá. Přidávají se k logům konzole ve stejném tvaru (typ error), modul je tak vyhodnotí jako chybu konzole.
+class BrowserHelper extends Playwright {
+  pageErrors = []
+  watchedContexts = new WeakSet()
+
+  async _setPage(page) {
+    if (this.browserContext && !this.watchedContexts.has(this.browserContext)) {
+      this.watchedContexts.add(this.browserContext)
+      this.browserContext.on('weberror', webError => this.pageErrors.push(pageErrorLog(webError)))
+    }
+    return super._setPage(page)
+  }
+
+  async grabBrowserLogs() {
+    return [...await super.grabBrowserLogs(), ...this.pageErrors.splice(0)]
+  }
+}
+
+function pageErrorLog(webError) {
+  const error = webError.error()
+  const source = String(error?.stack ?? '').match(/https?:\/\/[^\s()]+:\d+:\d+/)
+  return {
+    _event: {
+      type: 'error',
+      text: `Nezachycená výjimka: ${error?.name ?? 'Error'}: ${error?.message ?? error}`,
+      location: { url: source ? source[0] : webError.page()?.url() ?? '' },
+    },
+  }
+}
+
 const port = Number(process.env.PORT || 8191)
 
 let playwright = null
@@ -56,7 +87,11 @@ async function saveFailureScreenshot(id, test) {
 const hooks = {
   beforeSuite: () => playwright._beforeSuite(),
   afterSuite: () => playwright._afterSuite(),
-  before: test => playwright._before(test),
+  before: test => {
+    // chyba, která přišla až po posledním kroku předchozího testu, tomuhle nepatří
+    playwright.pageErrors = []
+    return playwright._before(test)
+  },
   passed: test => playwright._passed(test),
   failed: async (test, id) => {
     await saveFailureScreenshot(id, test)
@@ -88,7 +123,7 @@ app.post('/init', async (req, res) => {
 
   console.log('Init:', config)
   try {
-    const helper = new Playwright(config)
+    const helper = new BrowserHelper(config)
     await helper._init()
     playwright = helper
     send(res, 200, { message: 'Playwright initialized' })
